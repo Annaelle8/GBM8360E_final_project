@@ -1,0 +1,178 @@
+/* Interactive B0 shimming chapter figures (shimming-figures.mjs), same style as b0-figures.css. */
+.b0w-root {
+  width: 100%;
+}
+
+.b0w-stage {
+  position: relative;
+  width: 100%;
+  user-select: none;
+}
+
+.b0w-stage-coils {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  height: 500px;
+}
+
+/* let the plots shrink with their grid cell (grid items default to min-width: auto) */
+.b0w-stage-coils > .b0w-plot {
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .b0w-stage-coils {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 400px 220px;
+    height: 620px;
+  }
+}
+
+.b0w-plot {
+  width: 100%;
+  height: 100%;
+}
+
+/* Loading / error message */
+.b0w-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.b0w-status.b0w-error {
+  opacity: 1;
+  color: #b91c1c;
+}
+
+/* Controls row */
+.b0w-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}
+
+.b0w-controls[hidden] {
+  display: none;
+}
+
+.b0w-range {
+  flex: 1;
+  min-width: 0;
+}
+
+.b0w-play {
+  min-width: 4.5em;
+  padding: 4px 12px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.b0w-play:hover {
+  background: #1d4ed8;
+}
+
+.b0w-play:focus-visible,
+.b0w-range:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.b0w-time {
+  min-width: 6.5em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* "Python code" disclosure */
+.b0w-code {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
+.b0w-code summary {
+  cursor: pointer;
+}
+
+.b0w-code pre {
+  max-height: 320px;
+  overflow: auto;
+  font-size: 0.78rem;
+}
+
+/* Manual shimming controls */
+.b0w-controls-coils {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.b0w-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.b0w-row select {
+  margin-left: 6px;
+  font: inherit;
+}
+
+.b0w-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 18px;
+}
+
+@media (max-width: 640px) {
+  .b0w-sliders {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.b0w-slider {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr) 4.5em;
+  align-items: center;
+  gap: 6px;
+}
+
+.b0w-slider output {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.b0w-slider input:focus-visible,
+.b0w-button:focus-visible,
+.b0w-row select:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.b0w-button {
+  padding: 4px 12px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  background: transparent;
+  color: #2563eb;
+  font: inherit;
+  cursor: pointer;
+}
+
+.b0w-button:hover {
+  background: #eef4ff;
+}
