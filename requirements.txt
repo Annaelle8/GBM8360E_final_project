@@ -9,6 +9,8 @@ ipykernel
 numpy
 plotly
 matplotlib
+nibabel
+scikit-image
 
 # For the xarray animation example on 02-interactive-figures.md.
 # `xr.tutorial.open_dataset` downloads a sample netCDF at build time, so it needs
