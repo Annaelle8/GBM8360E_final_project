@@ -10,6 +10,7 @@ numpy
 plotly
 matplotlib
 nibabel
+plotly
 scikit-image
 
 # For the xarray animation example on 02-interactive-figures.md.
