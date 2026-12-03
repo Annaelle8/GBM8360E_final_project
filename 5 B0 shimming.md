@@ -13,7 +13,7 @@ numbering:
 (shimIntro)=
 # Introduction
 
-The [B0 mapping chapter](#b0MappingChapter) showed how to measure the _B_{sub}`0` field. One of the most important uses of a _B_{sub}`0` map is to correct the inhomogeneities of the magnetic field before acquiring the images. Indeed, the main magnetic field of the scanner, B0, is never perfectly uniform inside the body due to the different of magnetic susceptibilities of tissue, more imprtant in air-tissus interfaces as lungs. These field offsets cause signal loss and image distortions. B0 shimming is a prospective correction method that adjusts the currents of a set of coils (the scanner’s own gradient and shim coils, or additional coils) to compensate these offsets as well as possible inside a region of interest. The currents are calculated from a B0 fieldmap, which measures the field offset in each voxel, in Hz. In static (volume) shimming, the same currents are used for the entire acquisition. In dynamic (slice-wise) shimming, they are updated for every slice, so that each slice gets its own shim. That process tend to minimize B0 fiel fluctuation resulsting artefacts during image acquisition rather than attempting to correct them retrospectively.
+The [B0 mapping chapter](#b0MappingChapter) showed how to measure the _B_{sub}`0` field. One of the most important uses of a _B_{sub}`0` map is to correct the inhomogeneities of the magnetic field before acquiring the images. Indeed, the main magnetic field of the scanner, B0, is never perfectly uniform inside the body due to the differences in magnetic susceptibilities of tissues, which are more important at air-tissue interfaces such as the lungs. These field offsets cause signal loss and image distortions. B0 shimming is a prospective correction method that adjusts the currents of a set of coils (the scanner’s own gradient and shim coils, or additional coils) to compensate for these offsets as well as possible inside a region of interest. The currents are calculated from a B0 field map, which measures the field offset in each voxel, in Hz. In static (volume) shimming, the same currents are used for the entire acquisition. In dynamic (slice-wise) shimming, they are updated for every slice, so that each slice gets its own shim. That process tends to minimize B0 field fluctuations resulting in artifacts during image acquisition rather than attempting to correct them retrospectively.
 
 Shimming follows the folllowing steps :
 
@@ -36,6 +36,63 @@ The constraints reflect the maximum current of each coil (and sometimes the tota
 
 (shimCoils)=
 # Shim coils
+
+## Shim coils in the scanner
+
+Before looking at the maths of spherical harmonics, it helps to see where they come from in the hardware. A clinical MRI scanner is a set of nested cylinders ({numref}`shimFig0a`). On the outside, the superconducting magnet makes the static field $B_0$ along the bore ($z$). During installation, small iron pieces (passive shims) are placed in the magnet to make the empty bore as uniform as possible. The patient then changes this field, so active shim coils are needed to correct the field for each subject. We find:
+
+- Shim coils (2nd order and higher): dedicated resistive coils, each fed by its own current amplifier.
+- Gradient coils: built for spatial encoding, but a constant (DC) current added to the X, Y and Z gradients gives the three 1st-order shim terms. No extra hardware is needed.
+- RF body coil: sends the RF pulses. It plays no role in shimming.
+
+The 0th-order term ($f_0$) has no specific shim coil: it is a uniform frequency offset, corrected by changing the scanner's centre (transmit/receive) frequency.
+
+:::{figure} #shimFig0ajn
+:label: shimFig0a
+Schematic cross-sections of an MRI scanner (not to scale). Left: axial (transversal) section. Right: longitudinal section along $B_0$. The dotted circle shows the region where the shim terms are designed to be accurate.
+:::
+
+Each shim coil is a pattern of wires on the surface of a cylinder, designed so that the $z$-component of its field (the only one that changes the Larmor frequency) follows one spherical harmonic inside the shimmed region ({numref}`shimFig0b`):
+
+| Term | Order | Typical coil design |
+|---|---|---|
+| Z | 1 | Maxwell pair: two loops with opposite currents |
+| X, Y | 1 | Golay coils: four saddles (arcs of 120°), rotated 90° from each other |
+| Z2 | 2 | Several loops along $z$: the outer loops carry current in one direction, the central loops in the other |
+| ZX, ZY | 2 | Saddles on each side of the centre, with opposite signs for $z>0$ and $z<0$ |
+| X2−Y2, XY | 2 | Four saddles around the bore with alternating currents; XY is X2−Y2 rotated by 45° |
+
+These terms are orthogonal: each coil can be set on its own without disturbing the others, which makes the least-squares shim below well conditioned. Many coils are needed for higher orders (9 terms up to 2nd order, 16 up to 3rd order), and the coils sit far from the patient. As a result, scanner shim systems are limited to low orders and cannot correct sharp, local field changes such as the ones near the sinuses or the spinal cord. This limitation motivates the multi-coil arrays presented later in this chapter.
+
+:::{figure} #shimFig0bjn
+:label: shimFig0b
+Simplified shim coil designs, simulated with the Biot–Savart law (cylinder radius 36 cm). Use the menu to pick a term. Left: wire layout (red and blue = opposite current directions; dashed line = $z$ axis). Middle and right: normalized $B_z$ in the axial ($z=0$) and coronal ($y=0$) planes inside a 20 cm radius. The title gives the correlation with the ideal spherical harmonic. Real coils are designed with more advanced methods, such as target-field or stream-function methods.
+:::
+
+## Keeping the coils from interfering
+
+The magnet, shim coils, gradient coils and RF coil sit only a few centimetres apart, so they must not disturb each other. The main tool is frequency separation: shim currents are (almost) DC, gradients switch at kHz, and the RF coil works at the Larmor frequency (about 128 MHz at 3 T). Shields and filters are then placed where coupling remains:
+
+- Gradient coils ↔ magnet (active shielding): A switching gradient induces *eddy currents* in the surrounding metal (cryostat, heat shields, shim coils). These currents create their own fields, which distort the gradients and shift $B_0$. Modern gradient coils are actively shielded: an outer winding carries opposite currents, so the field cancels outside the coil but is kept inside. Remaining eddy currents are corrected by pre-emphasis, meaning the amplifier deliberately distorts its waveform so the final field is correct.
+- Shim coils ↔ gradient coils: For static (volume) shimming, the shim currents are set once and stay constant. They therefore create almost no eddy currents, and higher-order shim coils are usually unshielded. Coupling with the gradients stays small because spherical harmonic coils are orthogonal by symmetry (near-zero mutual inductance) and because the shim amplifiers are filtered. Things get harder with dynamic (slice-wise) shimming: switching unshielded 2nd-order shims for every slice creates eddy currents, which then need pre-emphasis or shielded shim coils. Local multi-coil arrays avoid much of this problem because they are small and close to the body.
+- RF coil ↔ gradient/shim coils: A copper shield between the RF body coil and the gradient coil confines the RF field, stops RF energy from being lost in the gradient windings, and keeps gradient-amplifier noise out of the MR signal. The shield is slotted, with capacitors bridging the slots. At RF it behaves as a continuous conductor, but at gradient frequencies it is "open", so the gradients do not induce large eddy currents in it. All gradient and shim cables also go through low-pass RF filters where they enter the shielded scanner room (Faraday cage).
+- AC/DC coils: The same idea is used on a small scale: each loop carries both the RF signal and a DC shim current. RF chokes (inductors) let DC pass but block RF, and capacitors let RF pass but block DC, so the two currents share the same conductor without disturbing each other.
+
+### Shimming in a clinical exam
+
+On a clinical scanner, shimming is one of the automatic adjustments done before each acquisition, usually in a few seconds and without input from the technologist:
+
+1. Shim volume.: The volume to shim (often called the adjustment volume) is placed on the localizer images. By default it follows the imaging field of view, but it can be moved and resized to cover only the region of interest.
+2. Frequency adjustment (0th order): The scanner acquires a free induction decay (FID) from the volume. Its Fourier transform is the water spectrum, and the scanner's centre frequency $f_0$ is set on the water peak. This step only moves the spectrum: its width does not change ({numref}`shimFig0c`, curves 1 → 2).
+3. 1st- and 2nd-order shim: A fast field map of the shim volume (dual-echo gradient echo, see the B0 mapping chapter) is acquired. The shim currents are computed by least squares ({eq}`shimEq1`): the linear terms (X, Y, Z) are applied as constant offsets on the gradient coils, and, if available, the 2nd-order terms on the shim coils.
+4. Frequency re-adjustment and check: Changing the shims also shifts the mean frequency, so $f_0$ is measured again. For spectroscopy, the width of the water peak (full width at half maximum, FWHM) is checked as a measure of shim quality.
+
+Each voxel of the volume adds its own narrow water line at its local frequency, so the spectrum is the histogram of the field in the shim volume. A wide, asymmetric spectrum means a non-uniform field. A narrower, taller peak means more signal at the same frequency, which gives better fat saturation, less distortion and a better spectral resolution.
+
+:::{figure} #shimFig0cjn
+:label: shimFig0c
+Clinical shimming steps simulated on the brain field map used in this chapter (shim volume = brain). Left: mean field along x, y and z (dots) and the slopes found by the 1st-order least-squares shim (dashed lines), in Hz/cm. Right: simulated water spectrum of the volume (sum of one Lorentzian line per voxel, T2 = 80 ms) after each step, normalized to the tallest peak. The frequency adjustment only centres the spectrum. The 1st-order shim makes it much narrower. The 2nd-order shim mostly reduces the wings (lower SD), which the FWHM barely shows.
+:::
 
 ## Spherical harmonics
 

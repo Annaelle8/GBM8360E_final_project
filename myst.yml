@@ -46,6 +46,8 @@ project:
   toc:
     - file: index.md
     - file: 5 B0 shimming.md
+    - file: Notebooks/Figure-5b-0.ipynb
+      hidden: true
     - file: Notebooks/Figure-5b-1.ipynb
       hidden: true
     - file: Notebooks/Figure-5b-2.ipynb
@@ -59,5 +61,5 @@ site:
   template: book-theme
   actions:
     - title: Source on GitHub
-      url: https://github.com/GBM8360/lab2-Annaelle8
+      url: https://github.com/Annaelle8/GBM8360E_final_project
 
