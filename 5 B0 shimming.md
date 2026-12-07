@@ -66,7 +66,7 @@ These terms are orthogonal: each coil can be set on its own without disturbing t
 
 :::{figure} #shimFig0bjn
 :label: shimFig0b
-Simplified shim coil designs, simulated with the Biot–Savart law (cylinder radius 36 cm). Use the menu to pick a term. Left: wire layout (red and blue = opposite current directions; dashed line = $z$ axis). Middle and right: normalized $B_z$ in the axial ($z=0$) and coronal ($y=0$) planes inside a 20 cm radius. The title gives the correlation with the ideal spherical harmonic. Real coils are designed with more advanced methods, such as target-field or stream-function methods.
+Simplified shim coil designs, simulated with the Biot–Savart law (cylinder radius 36 cm). Use the menu to pick a term. Left: wire layout (red and blue = opposite current directions; dashed line = $z$ axis). Middle and right: normalized $B_z$ in the axial ($z=0$) and coronal ($y=0$) planes inside a 20 cm radius.
 :::
 
 ## Keeping the coils from interfering
@@ -91,7 +91,7 @@ Each voxel of the volume adds its own narrow water line at its local frequency, 
 
 :::{figure} #shimFig0cjn
 :label: shimFig0c
-Clinical shimming steps simulated on the brain field map used in this chapter (shim volume = brain). Left: mean field along x, y and z (dots) and the slopes found by the 1st-order least-squares shim (dashed lines), in Hz/cm. Right: simulated water spectrum of the volume (sum of one Lorentzian line per voxel, T2 = 80 ms) after each step, normalized to the tallest peak. The frequency adjustment only centres the spectrum. The 1st-order shim makes it much narrower. The 2nd-order shim mostly reduces the wings (lower SD), which the FWHM barely shows.
+Clinical shimming steps simulated on the brain field map used in this chapter (shim volume = brain). Simulated water spectrum of the volume (sum of one Lorentzian line per voxel, T2 = 80 ms) after each step, normalized to the tallest peak. The frequency adjustment only centres the spectrum. The 1st-order shim makes it much narrower. The 2nd-order shim mostly reduces the wings (lower SD), which the FWHM barely shows.
 :::
 
 ## Spherical harmonics
